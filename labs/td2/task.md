@@ -1,39 +1,36 @@
-# Lab: Quantifying Technical Debt
+# 🧪 Lab TD-02 — Quantifying the Financial Cost of Technical Debt
 
-## Learning Objectives
-By the end of this lab, you will be able to:
-1. Identify technical debt in existing code
-2. Categorize different types of technical debt
-3. Calculate the financial cost of technical debt
-4. Propose solutions to address technical debt
+> 💻 **Coding Lab** &nbsp;|&nbsp; 🗂️ Topic: Technical Debt · Cost Quantification &nbsp;|&nbsp; 📐 Artifacts: Debt Register · Cost Calculations · Management Recommendation
 
-## Background
+---
 
-Technical debt is the accumulation of defects, quality issues (such as difficult to read code), poor architecture, and poor design in existing solutions. Like financial debt, technical debt accrues "interest" in the form of increased maintenance costs, reduced productivity, and higher risk of defects.
+## 📖 Context
 
-## The Formula
+Technical debt is not just a code quality problem — it is a financial one. Every piece of debt that accumulates in a codebase has a measurable cost: the hours required to fix it, the risk of not fixing it, and the ongoing "interest" paid in the form of slower development and higher defect rates.
 
-To quantify technical debt, we use the following formula:
+In this lab you will analyse `order_processor.py`, a Python module with multiple serious technical debt issues, and apply the formula from the presentation to calculate the actual cost of fixing the most critical ones. The goal is to produce a concrete, financially grounded argument for addressing the debt — the kind of argument that resonates with management.
+
+---
+
+## 💰 Reference: Cost Formula
 
 ```
 TD Cost = Σ(HRi × Hi × EOC) + HP + HI + SL + X/Bba
 
 Where:
-- T = Total number of employees involved in paying back the debt
-- i = The individual employee
-- HRi = Hourly rate of pay for that individual
-- Hi = The hours that an individual worked in paying back the debt
-- EOC = Employer's on cost (estimated at 40% of salary = 1.4)
-- HP = Purchase cost of any hardware required
-- HI = Installation cost of any hardware required
-- SL = Cost of any software licenses
-- X/Bba = An estimate of the damage to brand image
+  HRi = Hourly rate of the individual employee
+  Hi  = Hours that individual spent addressing the debt
+  EOC = Employer on-cost multiplier (1.4 = 140% of salary)
+  HP  = Hardware purchase cost (if any)
+  HI  = Hardware installation cost (if any)
+  SL  = Software licence cost (if any)
+  X/Bba = Estimated brand damage
 ```
 
-## Rate Card (in Euros/hour)
+**Rate Card:**
 
 | Role | Rate (€/hour) |
-|------|---------------|
+|---|---|
 | Project Manager | 32 |
 | Architect | 33 |
 | Lead Developer | 30 |
@@ -42,62 +39,93 @@ Where:
 | Tech Support | 15 |
 | Business Analyst | 32 |
 
-## Your Task
+---
 
-You have been given a Python program (`order_processor.py`) that has accumulated significant technical debt. Your task is to:
+## ✅ Your Tasks
 
-### Part 1: Identify Technical Debt
-Review the code and identify at least **5 different technical debt issues**. For each issue, document:
-- The specific problem
-- The type of technical debt (architecture, code quality, security, testing, etc.)
+### 🔍 Task 1 — Identify Technical Debt
+
+Open `order_processor.py` and read through the code carefully. Identify at least **5 distinct technical debt issues**. For each issue, document:
+
+- The specific problem (what exactly is wrong?)
+- The type of technical debt *(architecture, security, code quality, reliability, etc.)*
 - The potential consequences if left unaddressed
 
-### Part 2: Quantify the Cost
+Use this table as your register:
 
-Choose **3 of the most critical issues** you identified and calculate the cost to fix them.
+| # | Problem | Type | Consequences if Ignored |
+|---|---|---|---|
+| 1 | | | |
+| 2 | | | |
+| 3 | | | |
+| 4 | | | |
+| 5 | | | |
 
-For each issue, estimate:
-1. **Who needs to be involved** (roles and number of people)
-2. **How long it will take** each person (in hours)
-3. **Any additional costs** (tools, licenses, etc.)
-4. **Calculate the total cost** using the formula above
+> 💡 **Tip:** Look beyond code style. Consider security, maintainability, testability, and scalability separately.
 
-### Part 3: Prioritize and Recommend 
-1. Create a prioritized list of technical debt items based on:
-   - Cost to fix
-   - Risk if not fixed
-   - Business impact
+---
 
-2. Write a brief recommendation (200-300 words) for management explaining:
-   - The total technical debt cost
-   - Why this debt should be addressed
-   - A suggested timeline for addressing the debt
+### 💶 Task 2 — Quantify the Cost
 
-## Deliverables
+Select the **3 most critical issues** from your register and calculate the cost to fix each one using the formula above.
 
-Submit the following:
-1. A document listing all identified technical debt issues
-2. Detailed cost calculations for 3 critical issues
-3. A prioritized list with recommendations
+For each issue:
+1. Define who needs to be involved and in what role
+2. Estimate the hours required per person
+3. Identify any additional costs (tools, licences, etc.)
+4. Apply the formula
 
-## Tips
+**Example calculation:**
 
-- Consider both immediate costs and long-term "interest" (ongoing maintenance)
-- Think about multiple aspects: security, maintainability, testability, scalability
-- Be realistic with time estimates
-- Remember that technical debt often requires testing time in addition to development time
-- Consider the EOC (employer on-cost) multiplier of 1.4 in all calculations
-
-## Example Calculation
-
-If fixing a security vulnerability requires:
-- 1 Developer for 4 hours
-- 1 Tester for 2 hours
-- 1 Lead Developer for 0.5 hours (code review)
-
-The cost would be:
 ```
-Cost = (26 × 4 × 1.4) + (20 × 2 × 1.4) + (30 × 0.5 × 1.4)
-     = 145.60 + 56 + 21
-     = €222.60
+Fixing a security vulnerability:
+  1 Developer × 4 hours × 1.4 EOC  = €145.60
+  1 Tester    × 2 hours × 1.4 EOC  = €56.00
+  1 Lead Dev  × 0.5 hours × 1.4 EOC = €21.00
+
+  Total: €222.60
 ```
+
+---
+
+### 📋 Task 3 — Prioritise and Recommend
+
+**Prioritised debt register:**
+
+Rank all identified debt items based on three factors:
+- Cost to fix
+- Risk if not fixed
+- Business impact
+
+| Priority | Issue | Cost to Fix | Risk if Ignored | Business Impact |
+|---|---|---|---|---|
+| 1 | | | | |
+| 2 | | | | |
+| 3 | | | | |
+
+**Management recommendation:**
+
+Write a 200–300 word recommendation addressed to management covering:
+- The total quantified cost of the top 3 debt items
+- Why the debt must be addressed (risk, productivity, competitive impact)
+- A suggested timeline for addressing it
+
+---
+
+## 📦 Deliverable
+
+A completed debt register with at least 5 identified issues, detailed cost calculations for 3 critical items, a prioritised list, and a written management recommendation supported by the financial figures.
+
+---
+
+## 🔵 Optional Extension
+
+Extend your analysis with two additional perspectives:
+
+**Compounding interest:** Estimate how the cost of each unfixed item grows over time. If development velocity decreases by 15% per iteration due to accumulated debt, what is the projected cost after 6 months?
+
+**ROI calculation:** For your top priority fix, calculate the return on investment. Compare the one-time fix cost against the ongoing monthly savings in developer time once the debt is resolved.
+
+---
+
+> 🚀 *Technical debt is the silent killer that stalks all projects. Give it a number — and it becomes a decision, not a surprise.*

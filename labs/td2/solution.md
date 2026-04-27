@@ -1,223 +1,136 @@
-# Lab Solution: Quantifying Technical Debt
-
-## Part 1: Technical Debt Issues Identified
-
-### 1. **Hard-coded Database Credentials** (CRITICAL SECURITY ISSUE)
-- **Problem**: Database connection string with credentials in plain text (`"mysql://root:password123@localhost/orders"`)
-- **Type**: Security / Configuration
-- **Consequences**:
-  - Security breach risk
-  - Cannot deploy to different environments
-  - Password visible in version control
-  - Compliance violations (GDPR, PCI-DSS)
-
-### 2. **SQL Injection Vulnerability** (CRITICAL SECURITY ISSUE)
-- **Problem**: String concatenation for SQL queries (e.g., `"UPDATE inventory SET stock = stock - 1 WHERE product_id = " + str(item['id'])`)
-- **Type**: Security / Code Quality
-- **Consequences**:
-  - Database can be compromised
-  - Data breach risk
-  - Legal liability
-  - Potential data loss
-
-### 3. **Massive Violation of Single Responsibility Principle** (ARCHITECTURE)
-- **Problem**: `OrderProcessor` class handles order processing, payment, email, database operations, and inventory management
-- **Type**: Architecture / Design (similar to "Code that plays together stays together" anti-pattern from the presentation)
-- **Consequences**:
-  - Difficult to test
-  - Difficult to modify
-  - Code becomes increasingly complex over time
-  - Tight coupling prevents reuse
-
-### 4. **Duplicate Code** (CODE QUALITY)
-- **Problem**: Inventory update logic repeated three times with identical code in different branches
-- **Type**: Code Quality
-- **Consequences**:
-  - Bug fix must be applied in multiple places
-  - Increases maintenance burden
-  - Violates DRY principle
-
-### 5. **No Error Handling** (RELIABILITY)
-- **Problem**: No try/catch blocks, no validation of inputs, payments always succeed
-- **Type**: Code Quality / Reliability
-- **Consequences**:
-  - Application crashes on unexpected input
-  - Silent failures
-  - Poor user experience
-  - Data inconsistency
-
-### 6. **Hard-coded Business Logic** (MAINTAINABILITY)
-- **Problem**: Discount rates, shipping costs, tax rates are hard-coded throughout the method
-- **Type**: Configuration / Maintainability
-- **Consequences**:
-  - Cannot change business rules without code changes
-  - Difficult to A/B test
-  - Region-specific rules impossible
-  - Requires redeployment for simple changes
-
-## Part 2: Cost Calculations for Critical Issues
-
-### Issue #1: Fix SQL Injection Vulnerabilities
-
-**Solution**: Implement parameterized queries and use an ORM (e.g., SQLAlchemy)
-
-**Resources Required**:
-- 1 Developer: 8 hours (research, implement ORM, refactor queries)
-- 1 Lead Developer: 2 hours (code review, architecture guidance)
-- 1 Tester: 4 hours (security testing, regression testing)
-- Software License: SQLAlchemy is free (open source)
-
-**Calculation**:
-```
-Cost = (Developer hours × rate × EOC) + (Lead Dev hours × rate × EOC) + (Tester hours × rate × EOC)
-     = (26 × 8 × 1.4) + (30 × 2 × 1.4) + (20 × 4 × 1.4)
-     = 291.20 + 84 + 112
-     = €487.20
-```
-
-**Additional Risk Cost**: If not fixed, potential data breach could cost:
-- Brand damage: €50,000 - €500,000
-- GDPR fines: up to €20 million or 4% of annual revenue
-- **This makes the €487.20 investment critical**
+# ✅ Solution — Lab TD-02: Quantifying the Financial Cost of Technical Debt
 
 ---
 
-### Issue #2: Refactor to Separate Concerns (Address Monolithic Design)
+## Task 1 — Technical Debt Issues Identified
 
-**Solution**: Split OrderProcessor into multiple classes following Single Responsibility Principle:
-- OrderService
-- PaymentService
-- EmailService
-- InventoryService
-- Repository layer
-
-**Resources Required**:
-- 1 Architect: 4 hours (design new architecture)
-- 2 Developers: 16 hours each (32 total) (refactoring implementation)
-- 1 Lead Developer: 4 hours (code review, pair programming)
-- 1 Tester: 12 hours (comprehensive testing of all services)
-- 1 Tester: 4 hours (regression testing)
-
-**Calculation**:
-```
-Cost = (Architect × 4 × 1.4) + (Developer × 32 × 1.4) + (Lead Dev × 4 × 1.4) + (Tester × 16 × 1.4)
-     = (33 × 4 × 1.4) + (26 × 32 × 1.4) + (30 × 4 × 1.4) + (20 × 16 × 1.4)
-     = 184.80 + 1,164.80 + 168 + 448
-     = €1,965.60
-```
-
-**Long-term Savings**: After refactoring:
-- Future feature development: 30-40% faster
-- Bug fixes: 50% faster due to isolation
-- Testing: 60% faster due to smaller units
-- **Estimated savings over 12 months: €15,000 - €20,000**
+| # | Problem | Type | Consequences if Ignored |
+|---|---|---|---|
+| 1 | **Hard-coded database credentials** — connection string with plain-text password in source code | Security / Configuration | Security breach, credentials in version control, cannot deploy to multiple environments, GDPR/PCI-DSS violations |
+| 2 | **SQL injection vulnerability** — inventory queries built via string concatenation | Security / Code Quality | Database compromise, data breach, legal liability, potential data loss |
+| 3 | **Monolithic class violating SRP** — `OrderProcessor` handles pricing, payment, email, database, and inventory in one method | Architecture / Design | Impossible to test in isolation, high coupling, every change risks breaking unrelated functionality |
+| 4 | **Duplicated inventory update logic** — identical SQL query repeated three times across separate `if/elif/else` branches | Code Quality | Bug fixes must be applied in multiple places, violates DRY, high risk of divergence |
+| 5 | **No error handling** — no try/except, no input validation, payments always succeed | Reliability | Application crashes on unexpected input, silent failures, data inconsistency, poor user experience |
+| 6 | **Hard-coded business rules** — discount rates, shipping thresholds, and VAT rate are magic numbers embedded in the method | Maintainability / Configuration | Every business rule change requires a code change and redeployment, impossible to vary by region or A/B test |
 
 ---
 
-### Issue #3: Implement Comprehensive Test Suite
+## Task 2 — Cost Calculations
 
-**Solution**: Create unit tests, integration tests, and end-to-end tests
-- Achieve 80%+ code coverage
-- Set up CI/CD pipeline with automated testing
+### Issue 1 — Fix SQL Injection Vulnerabilities
 
-**Resources Required**:
-- 1 Lead Developer: 2 hours (test strategy, framework setup)
-- 2 Developers: 12 hours each (24 total) (writing unit tests)
-- 1 Tester: 8 hours (integration tests, test data setup)
-- 1 Tester: 4 hours (CI/CD integration)
-- Software: CI/CD pipeline setup (assuming existing infrastructure): €0
+**Solution:** Implement parameterised queries; migrate to an ORM (e.g. SQLAlchemy).
 
-**Calculation**:
+| Role | Hours | Rate | EOC | Cost |
+|---|---|---|---|---|
+| Developer | 8 | €26 | 1.4 | €291.20 |
+| Lead Developer | 2 | €30 | 1.4 | €84.00 |
+| Tester | 4 | €20 | 1.4 | €112.00 |
+
 ```
-Cost = (Lead Dev × 2 × 1.4) + (Developer × 24 × 1.4) + (Tester × 12 × 1.4)
-     = (30 × 2 × 1.4) + (26 × 24 × 1.4) + (20 × 12 × 1.4)
-     = 84 + 873.60 + 336
-     = €1,293.60
+Total: €487.20
 ```
 
-**Ongoing Interest Savings**:
-- Based on slide 27 from the presentation: Average 283 defects per project
-- Average cost per defect found in production: ~€148 (from presentation example)
-- With 80% test coverage, catch 50% of defects early
-- **Prevented cost per iteration: ~€20,950** (141 defects × €148)
-- **ROI: Payback in first iteration!**
+> ⚠️ **Risk of inaction:** GDPR fines up to €20 million or 4% of annual revenue. The €487 investment is negligible against this exposure.
 
 ---
 
-## Part 3: Prioritization and Recommendations
+### Issue 2 — Refactor Monolithic Class (SRP)
+
+**Solution:** Split `OrderProcessor` into `OrderService`, `PaymentService`, `EmailService`, `InventoryService`, and a repository layer.
+
+| Role | Hours | Rate | EOC | Cost |
+|---|---|---|---|---|
+| Architect | 4 | €33 | 1.4 | €184.80 |
+| Developer (×2) | 32 | €26 | 1.4 | €1,164.80 |
+| Lead Developer | 4 | €30 | 1.4 | €168.00 |
+| Tester (×2) | 16 | €20 | 1.4 | €448.00 |
+
+```
+Total: €1,965.60
+```
+
+> 💡 **Long-term savings:** Future feature development 30–40% faster, bug fixes 50% faster, testing 60% faster. Estimated savings over 12 months: €15,000–€20,000.
+
+---
+
+### Issue 3 — Implement a Test Suite
+
+**Solution:** Write unit and integration tests targeting 80%+ code coverage; integrate with CI/CD pipeline.
+
+| Role | Hours | Rate | EOC | Cost |
+|---|---|---|---|---|
+| Lead Developer | 2 | €30 | 1.4 | €84.00 |
+| Developer (×2) | 24 | €26 | 1.4 | €873.60 |
+| Tester | 12 | €20 | 1.4 | €336.00 |
+
+```
+Total: €1,293.60
+```
+
+> 💡 **ROI:** Average 283 defects per project × €148 cost per production defect = €41,884 potential exposure. Catching 50% of those defects early pays back the test investment in the first iteration.
+
+---
+
+## Task 3 — Prioritised Register and Management Recommendation
 
 ### Priority Matrix
 
-| Priority | Issue | Cost to Fix | Risk if Not Fixed | Business Impact | ROI |
-|----------|-------|-------------|-------------------|-----------------|-----|
-| **1** | SQL Injection | €487.20 | CRITICAL | Data breach, fines | Immediate |
-| **2** | Test Suite | €1,293.60 | HIGH | Frequent bugs | Very High |
-| **3** | Architecture Refactoring | €1,965.60 | HIGH | Slowing development | High |
-| 4 | Hard-coded Credentials | €350 (estimated) | CRITICAL | Security breach | Immediate |
-| 5 | Error Handling | €650 (estimated) | MEDIUM | Poor UX, crashes | Medium |
-| 6 | Configuration Management | €800 (estimated) | MEDIUM | Inflexibility | Medium |
+| Priority | Issue | Cost to Fix | Risk if Ignored | Business Impact |
+|---|---|---|---|---|
+| **1** | SQL Injection | €487.20 | 🔴 Critical | Data breach, regulatory fines |
+| **2** | Test Suite | €1,293.60 | 🔴 High | Frequent production bugs, no safety net |
+| **3** | Architecture Refactoring | €1,965.60 | 🔴 High | Development slowing, high change risk |
+| 4 | Hard-coded credentials | ~€350 | 🔴 Critical | Security breach |
+| 5 | Error handling | ~€650 | 🟡 Medium | Application crashes, data inconsistency |
+| 6 | Configuration management | ~€800 | 🟡 Medium | Inflexibility, redeployment for every rule change |
 
-**Total Debt for Top 3 Issues: €3,746.40**
+**Total for top 3 issues: €3,746.40**
 
 ---
 
-### Recommendation for Management
+### Management Recommendation
 
 **Executive Summary**
 
-Our order processing system has accumulated €3,746.40 in immediate technical debt across three critical areas: security vulnerabilities, lack of testing infrastructure, and poor architectural design. Additionally, we have identified €1,800 in secondary technical debt issues.
+Our order processing system has accumulated €3,746.40 in quantified technical debt across three critical areas: security vulnerabilities, absence of automated testing, and a monolithic architecture that violates fundamental design principles. Two of these issues — SQL injection and hard-coded credentials — represent an immediate legal and financial risk that dwarfs the cost of remediation.
 
-**Why This Must Be Addressed**
+**Why This Must Be Addressed Now**
 
-1. **Security Risk**: SQL injection vulnerabilities expose us to potential data breaches. Recent GDPR fines average €2.5 million. The €487 investment to fix this is negligible compared to the potential €2.5M+ cost of a breach.
+The SQL injection vulnerability alone exposes the company to GDPR fines of up to €20 million or 4% of annual turnover. The €487 investment required to fix it is not an IT expense — it is risk mitigation. The remaining architectural issues compound over time: research cited in the presentation shows that unmanaged technical debt can grow 8× within six months, meaning today's €3,746 debt could exceed €30,000 by year end.
 
-2. **Productivity Decline**: Without proper testing and architecture, our development velocity is decreasing approximately 15% per iteration (based on presentation metrics). Over the next year, this represents approximately €15,000-€20,000 in lost productivity.
-
-3. **Compounding Interest**: Technical debt grows exponentially. The presentation showed unmanaged technical debt can increase 8x over 6 months. Our current €3,746 debt could become €30,000 within a year if left unaddressed.
-
-4. **Competitive Risk**: Slow development means delayed features and lost market opportunities. Our competitors are shipping faster because they maintain clean code.
+Beyond the financial risk, development velocity is declining. Without tests or clean architecture, every new feature introduces the risk of breaking existing functionality, slowing the team and reducing our ability to respond to market opportunities.
 
 **Recommended Timeline**
 
-- **Week 1-2**: Fix SQL injection vulnerabilities (CRITICAL - do immediately)
-- **Week 3-6**: Implement test suite (foundation for safe refactoring)
-- **Week 7-12**: Refactor architecture (enabled by test safety net)
-- **Total Investment**: €3,746.40 over 3 months
-- **Expected ROI**: 400-500% within 12 months through productivity gains and prevented defects
+- **Weeks 1–2:** Fix SQL injection and hard-coded credentials — critical security issues, do immediately
+- **Weeks 3–6:** Implement the test suite — creates the safety net needed for safe refactoring
+- **Weeks 7–12:** Refactor the monolithic architecture — enabled and protected by the test suite
 
-**The Cost of Inaction**
-
-Based on the PMI 2025 Technical Debt Survey referenced in the presentation:
-- 61% of firms indicate addressing technical debt as their lowest priority
-- These same organizations see technical debt reduce their ability to act
-- Our current trajectory shows decreasing feature delivery (12 → 10 → 8 items per iteration)
-
-We recommend treating this as a critical investment in our technical infrastructure, not an optional expense.
+**Total investment:** €3,746.40 over three months. Expected ROI: 400–500% within 12 months through productivity gains and prevented production incidents.
 
 ---
 
-## Additional Analysis
+## Optional Extension — Compounding Interest and ROI
 
-### Metrics to Track Progress
+### Compounding Interest
 
-After addressing the technical debt, monitor these metrics (from presentation):
+If development velocity declines 15% per iteration due to unaddressed debt:
 
-1. **Velocity**: Items of functionality completed per iteration
-   - Baseline: Currently declining from 12 → 6 items
-   - Target: Stabilize at 12+ items after refactoring
+| Iteration | Velocity (items/sprint) | Estimated Cost of Lost Productivity |
+|---|---|---|
+| Now | 12 | — |
+| Month 2 | 10.2 | ~€1,800 |
+| Month 4 | 8.7 | ~€3,600 |
+| Month 6 | 7.4 | ~€5,600 |
 
-2. **Test Coverage**: Lines of code covered by tests
-   - Baseline: 0%
-   - Target: 80%+
+Projected total cost of inaction over 6 months: **~€11,000+**, growing faster than the debt itself.
 
-3. **Defect Rate**: Bugs found in production vs. caught in testing
-   - Baseline: Unknown (no tests)
-   - Target: 80% caught before production
+### ROI — SQL Injection Fix
 
-4. **Team Morale**: Developer satisfaction (1-5 scale)
-   - Baseline: Likely declining due to code frustration
-   - Target: Improve by at least 1 point
-
-5. **Time to Deploy**: Hours from code complete to production
-   - Baseline: Manual process
-   - Target: Automated CI/CD < 30 minutes
+| | |
+|---|---|
+| One-time fix cost | €487.20 |
+| Monthly developer time saved (no more security workarounds) | ~€300 |
+| Risk-adjusted monthly saving (breach probability × average fine) | ~€2,100 |
+| **Payback period** | **< 1 month** |
