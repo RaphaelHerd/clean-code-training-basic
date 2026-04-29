@@ -1,0 +1,12 @@
+[MESSAGES CONTROL]
+# Disable rules agreed by the ShopFast team:
+# - too-few-public-methods: Protocol classes and small value objects legitimately have one method
+# - missing-module-docstring: __init__.py files contain only layer docstrings, not module docstrings
+disable=too-few-public-methods,
+        missing-module-docstring
+
+[FORMAT]
+max-line-length=100
+
+[DESIGN]
+max-args=6

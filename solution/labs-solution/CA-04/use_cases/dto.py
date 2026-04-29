@@ -1,0 +1,30 @@
+from dataclasses import dataclass, field
+from decimal import Decimal
+
+
+@dataclass
+class AddToBasketRequest:
+    basket_id: str
+    product_id: str
+    quantity: int
+
+
+@dataclass
+class AddToBasketResponse:
+    basket_id: str
+    item_count: int
+    total_price: Decimal
+    receipt_lines: list[str] = field(default_factory=list)
+
+
+@dataclass
+class CheckoutRequest:
+    basket_id: str
+
+
+@dataclass
+class CheckoutResponse:
+    basket_id: str
+    item_count: int
+    total_price: Decimal
+    receipt_lines: list[str] = field(default_factory=list)
