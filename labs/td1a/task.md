@@ -34,21 +34,6 @@ python -m flake8 --version
 
 ---
 
-### ⚙️ Step 2 — Configure Flake8 for Complexity Reporting
-
-Create a `.flake8` configuration file in the root of the `td1/` folder:
-
-```ini
-[flake8]
-max-complexity = 5
-```
-
-Setting the threshold to `5` ensures Flake8 reports any function whose Cyclomatic Complexity exceeds that value. This is stricter than the threshold used in TD-01 and will surface more findings for discussion.
-
-> 💡 **Tip:** In a production project, a threshold of `10` is the common industry standard. Start strict during the lab to see the tool in action.
-
----
-
 ### ▶️ Step 3 — Run Flake8 Against `shopping_cart.py`
 
 From the `td1/` folder, run Flake8 with the mccabe complexity check enabled:
@@ -64,6 +49,9 @@ shopping_cart.py:5:1: C901 'calculate_item_price' is too complex (3)
 shopping_cart.py:18:1: C901 'calculate_shipping' is too complex (3)
 shopping_cart.py:27:1: C901 'calculate_total_with_tax' is too complex (3)
 ```
+
+> 💡 **Tip:** In a production project, a threshold of `10` is the common industry standard. Start strict during the lab to see the tool in action.
+
 
 Fill in the comparison table:
 
@@ -97,7 +85,7 @@ Before finishing, discuss the following questions with your group:
 
 ## 📦 Deliverable
 
-A completed comparison table showing the automated Flake8 findings alongside your manual TD-01 complexity results, confirming that the tool correctly identifies the same scores you calculated by hand.
+A completed comparison table showing the automated Flake8 findings alongside your manual TD-01 complexity results.
 
 ---
 

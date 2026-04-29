@@ -67,7 +67,7 @@ Use this table as your register:
 
 ### 💶 Task 2 — Quantify the Cost
 
-Select the **3 most critical issues** from your register and calculate the cost to fix each one using the formula above.
+Select the **one of the most critical issues** from your register and calculate the cost to fix each one using the formula above.
 
 For each issue:
 1. Define who needs to be involved and in what role
@@ -103,18 +103,10 @@ Rank all identified debt items based on three factors:
 | 2 | | | | |
 | 3 | | | | |
 
-**Management recommendation:**
-
-Write a 200–300 word recommendation addressed to management covering:
-- The total quantified cost of the top 3 debt items
-- Why the debt must be addressed (risk, productivity, competitive impact)
-- A suggested timeline for addressing it
-
----
 
 ## 📦 Deliverable
 
-A completed debt register with at least 5 identified issues, detailed cost calculations for 3 critical items, a prioritised list, and a written management recommendation supported by the financial figures.
+A completed debt register with at least 5 identified issues and a detailed cost calculations for 1 critical items.
 
 ---
 
