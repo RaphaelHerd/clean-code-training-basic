@@ -1,8 +1,11 @@
-# basket_presenter_v2.py — PROVIDED STARTER FILE
+# basket_presenter_v2.py — PROVIDED STARTER FILE (Lab CA-09)
 #
-# A team member rewrote the BasketPresenter from Lab CA-05 to make it
+# A team member rewrote BasketPresenter from Lab CA-05 to make it
 # "more extensible and future-proof". The output is identical to the original.
-# Your task in Lab C-03 is to identify and remove every YAGNI and KISS violation.
+# Your task in Lab CA-09 is to identify and remove every YAGNI and KISS violation.
+#
+# Copy this file to gateways/basket_presenter.py and follow Step 0 in task.md
+# BEFORE writing any replacement code.
 
 from abc import ABC, abstractmethod
 from decimal import Decimal
@@ -102,7 +105,12 @@ class ReceiptFormatter(AbstractTemplateFormatter):
         return "=== ALDI ShopFast Receipt ==="
 
     def format_body(self, data: Any) -> str:
-        lines = list(data.receipt_lines)
+        lines = []
+        for item in data.items:
+            price = item.product.unit_price * item.quantity
+            lines.append(
+                f"  {item.product.name} x{item.quantity}  {self._renderer.render(price)}"
+            )
         lines.append("──────────────────────────")
         return "\n".join(lines)
 
@@ -120,8 +128,8 @@ class BasketPresenter:
         self._registry.register("basket-summary", BasketSummaryFormatter())
         self._registry.register("receipt", ReceiptFormatter())
 
-    def format_basket(self, response: Any) -> str:
-        return self._registry.resolve("basket-summary").format(response)
+    def format_basket(self, basket: Any) -> str:
+        return self._registry.resolve("basket-summary").format(basket)
 
-    def format_receipt(self, response: Any) -> str:
-        return self._registry.resolve("receipt").format(response)
+    def format_receipt(self, basket: Any) -> str:
+        return self._registry.resolve("receipt").format(basket)
