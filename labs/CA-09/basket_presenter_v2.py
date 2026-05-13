@@ -11,6 +11,8 @@ from abc import ABC, abstractmethod
 from decimal import Decimal
 from typing import Any
 
+from use_cases.dto import AddToBasketResponse, CheckoutResponse
+
 
 class LocaleAwareDecimalRenderer:
     """Renders Decimal values in a locale-specific format.
@@ -21,23 +23,18 @@ class LocaleAwareDecimalRenderer:
 
     SUPPORTED_LOCALES = ["de-DE"]
 
-    def __init__(self, locale: str = "de-DE"):
+    def __init__(self, locale: str = "de-DE") -> None:
         if locale not in self.SUPPORTED_LOCALES:
             raise ValueError(f"Unsupported locale: {locale}")
         self._locale = locale
 
     def render(self, value: Decimal) -> str:
-        # Placeholder: real locale formatting not yet implemented.
-        # For now, all locales fall through to the same format.
+        # Placeholder: real locale formatting is not implemented.
         return f"€{value:.2f}"
 
 
 class AbstractTemplateFormatter(ABC):
-    """Base class for all formatters following the Template Method pattern.
-
-    Subclasses must implement format_header, format_body, and format_footer.
-    The format() method assembles the parts in order.
-    """
+    """Base class for all formatters following the Template Method pattern."""
 
     @abstractmethod
     def format_header(self, data: Any) -> str: ...
@@ -57,12 +54,9 @@ class AbstractTemplateFormatter(ABC):
 
 
 class FormatterStrategyRegistry:
-    """Registry that maps string keys to AbstractTemplateFormatter instances.
+    """Registry that maps string keys to formatter instances."""
 
-    Allows runtime registration and resolution of formatters by name.
-    """
-
-    def __init__(self):
+    def __init__(self) -> None:
         self._formatters: dict[str, AbstractTemplateFormatter] = {}
 
     def register(self, key: str, formatter: AbstractTemplateFormatter) -> None:
@@ -76,60 +70,52 @@ class FormatterStrategyRegistry:
 
 
 class BasketSummaryFormatter(AbstractTemplateFormatter):
-
-    def __init__(self):
+    def __init__(self) -> None:
         self._renderer = LocaleAwareDecimalRenderer(locale="de-DE")
 
-    def format_header(self, data: Any) -> str:
-        return "=== Your Basket ==="
+    def format_header(self, data: AddToBasketResponse) -> str:
+        return "=== Current Basket ==="
 
-    def format_body(self, data: Any) -> str:
-        lines = []
-        for item in data.items:
-            price = item.product.unit_price * item.quantity
-            lines.append(
-                f"  {item.product.name} x{item.quantity}  {self._renderer.render(price)}"
-            )
-        return "\n".join(lines)
+    def format_body(self, data: AddToBasketResponse) -> str:
+        return "\n".join(data.receipt_lines)
 
-    def format_footer(self, data: Any) -> str:
-        return f"Total: {self._renderer.render(data.total_price)}"
+    def format_footer(self, data: AddToBasketResponse) -> str:
+        return "\n".join([
+            "-" * 22,
+            (
+                f"Total:  {self._renderer.render(data.total_price)}"
+                f"  ({data.item_count} items)"
+            ),
+        ])
 
 
 class ReceiptFormatter(AbstractTemplateFormatter):
-
-    def __init__(self):
+    def __init__(self) -> None:
         self._renderer = LocaleAwareDecimalRenderer(locale="de-DE")
 
-    def format_header(self, data: Any) -> str:
+    def format_header(self, data: CheckoutResponse) -> str:
         return "=== ALDI ShopFast Receipt ==="
 
-    def format_body(self, data: Any) -> str:
-        lines = []
-        for item in data.items:
-            price = item.product.unit_price * item.quantity
-            lines.append(
-                f"  {item.product.name} x{item.quantity}  {self._renderer.render(price)}"
-            )
-        lines.append("──────────────────────────")
+    def format_body(self, data: CheckoutResponse) -> str:
+        lines = list(data.receipt_lines)
+        lines.append("-" * 26)
         return "\n".join(lines)
 
-    def format_footer(self, data: Any) -> str:
-        return (
-            f"TOTAL:  {self._renderer.render(data.total_price)}\n"
-            "Thank you for shopping at ALDI!"
-        )
+    def format_footer(self, data: CheckoutResponse) -> str:
+        return "\n".join([
+            f"TOTAL:  {self._renderer.render(data.total_price)}",
+            "Thank you for shopping at ALDI!",
+        ])
 
 
 class BasketPresenter:
-
-    def __init__(self):
+    def __init__(self) -> None:
         self._registry = FormatterStrategyRegistry()
         self._registry.register("basket-summary", BasketSummaryFormatter())
         self._registry.register("receipt", ReceiptFormatter())
 
-    def format_basket(self, basket: Any) -> str:
-        return self._registry.resolve("basket-summary").format(basket)
+    def format_basket(self, response: AddToBasketResponse) -> str:
+        return self._registry.resolve("basket-summary").format(response)
 
-    def format_receipt(self, basket: Any) -> str:
-        return self._registry.resolve("receipt").format(basket)
+    def format_receipt(self, response: CheckoutResponse) -> str:
+        return self._registry.resolve("receipt").format(response)

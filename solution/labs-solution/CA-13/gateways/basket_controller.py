@@ -1,6 +1,7 @@
 from use_cases.service_interfaces import ICheckoutService
-from use_cases.dto import AddToBasketRequest, CheckoutRequest
+from use_cases.dto import AddToBasketRequest, CheckoutRequest, PricingBreakdownRequest
 from gateways.basket_presenter import BasketPresenter
+from gateways.pricing_presenter import PricingPresenter
 
 
 class BasketController:
@@ -9,9 +10,11 @@ class BasketController:
         self,
         checkout_service: ICheckoutService,
         presenter: BasketPresenter,
+        pricing_presenter: PricingPresenter,
     ) -> None:
         self._service = checkout_service
         self._presenter = presenter
+        self._pricing_presenter = pricing_presenter
 
     def add_item(self, basket_id: str, product_id: str, quantity: int) -> None:
         request = AddToBasketRequest(basket_id=basket_id, product_id=product_id, quantity=quantity)
@@ -22,3 +25,11 @@ class BasketController:
         request = CheckoutRequest(basket_id=basket_id, promotion_code=promotion_code)
         response = self._service.checkout(request)
         print(self._presenter.format_receipt(response))
+
+    def get_pricing_breakdown(self, basket_id: str, promotion_code: str = "") -> None:
+        request = PricingBreakdownRequest(
+            basket_id=basket_id,
+            promotion_code=promotion_code,
+        )
+        response = self._service.get_pricing_breakdown(request)
+        print(self._pricing_presenter.format_summary(response))

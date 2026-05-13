@@ -1,20 +1,20 @@
-from abc import ABC, abstractmethod
+from decimal import Decimal
+from typing import Protocol
+
+from entities.basket import BasketItem
+from use_cases.discount_policy import DiscountPolicy
+from use_cases.pricing_models import PricingBreakdown
 
 
-class IBasketMutations(ABC):
-    @abstractmethod
-    def add_item(self, basket, product, quantity): ...
+class IPricingService(Protocol):
+    def calculate_total(
+        self,
+        items: list[BasketItem],
+        discount_policy: DiscountPolicy,
+    ) -> Decimal: ...
 
-    @abstractmethod
-    def remove_item(self, basket, product_id): ...
-
-    @abstractmethod
-    def clear(self, basket): ...
-
-
-class IBasketPricing(ABC):
-    @abstractmethod
-    def calculate_total(self, basket): ...
-
-    @abstractmethod
-    def apply_discount(self, basket, policy): ...
+    def calculate_breakdown(
+        self,
+        items: list[BasketItem],
+        discount_policy: DiscountPolicy,
+    ) -> PricingBreakdown: ...

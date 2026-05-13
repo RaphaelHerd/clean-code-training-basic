@@ -10,7 +10,7 @@ Before writing a single line of business logic, a well-designed system communica
 
 ShopFast will be built using four concentric layers from Clean Architecture. Each layer has a strict rule about what it may import. Getting the structure right now means every subsequent lab places its code in exactly the right place without debate.
 
-In this lab you create the empty skeleton that all 16 remaining labs will build on top of. There is no business logic here — only folders, docstrings, and a single entry point.
+In this lab you create the empty skeleton that all 17 remaining labs will build on top of. There is no business logic here — only folders, docstrings, and a single entry point.
 
 ---
 

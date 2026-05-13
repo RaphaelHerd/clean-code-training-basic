@@ -1,4 +1,4 @@
-# 🧪 Lab CA-17 — API-First: OpenAPI Contract Before Code
+# 🧪 Lab CA-18 — API-First: OpenAPI Contract Before Code
 
 > 👥 **Group Exercise** &nbsp;|&nbsp; 🗂️ Topic: API-First Development · OpenAPI 3.0 &nbsp;|&nbsp; 📐 Artifacts: `shopfast-api.yaml`
 

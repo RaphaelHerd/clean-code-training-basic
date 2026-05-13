@@ -1,7 +1,7 @@
-from use_cases.repositories import BasketRepository
-from use_cases.pricing_interfaces import IPricingService
-from use_cases.discount_policy import NoDiscount
+from use_cases.discount_policy import discount_policy_from_code
 from use_cases.dto import CheckoutRequest, CheckoutResponse
+from use_cases.pricing_interfaces import IPricingService
+from use_cases.repositories import BasketRepository
 
 
 class CheckoutUseCase:
@@ -22,7 +22,8 @@ class CheckoutUseCase:
         if not basket.items:
             raise ValueError("Cannot check out an empty basket")
 
-        total = self._pricing.calculate_total(basket.items, NoDiscount())
+        discount_policy = discount_policy_from_code(request.discount_code)
+        total = self._pricing.calculate_total(basket.items, discount_policy)
 
         return CheckoutResponse(
             basket_id=basket.id,
