@@ -13,12 +13,15 @@ class SingletonBasketRepository(BasketRepository):
     """
 
     _instance: "SingletonBasketRepository | None" = None
+    _baskets: dict[str, Basket]
 
     def __new__(cls) -> "SingletonBasketRepository":
-        if cls._instance is None:
-            cls._instance = super().__new__(cls)
-            cls._instance._baskets = {}
-        return cls._instance
+        instance = cls._instance
+        if instance is None:
+            instance = super().__new__(cls)
+            instance._baskets = {}
+            cls._instance = instance
+        return instance
 
     def save(self, basket: Basket) -> None:
         self._baskets[basket.id] = basket

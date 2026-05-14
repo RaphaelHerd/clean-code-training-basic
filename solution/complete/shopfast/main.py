@@ -22,6 +22,7 @@ from services.product_service import ProductService
 from use_cases.add_to_basket_use_case import AddToBasketUseCase
 from use_cases.checkout_use_case import CheckoutUseCase
 from use_cases.events import EventBus
+from use_cases.pricing_breakdown_use_case import PricingBreakdownUseCase
 from use_cases.pricing_service import PricingService
 from use_cases.pricing_strategies import ALDIWeeklySpecialStrategy, StandardPricingStrategy
 from use_cases.promotion_factory import PromotionFactory
@@ -49,13 +50,22 @@ def main() -> None:
 
     # ── Use Cases (CA-03, CA-04, CA-10, CA-13, CA-14) ────────────────────────
     add_use_case = AddToBasketUseCase(basket_repo, product_repo)
+    pricing_breakdown_use_case = PricingBreakdownUseCase(
+        basket_repo,
+        pricing_service,
+        promotion_factory,
+    )
     checkout_use_case = CheckoutUseCase(
         basket_repo, pricing_service, promotion_factory, event_bus
     )
 
     # ── Services (CA-12 SOA) ──────────────────────────────────────────────────
     product_service = ProductService(product_repo)
-    checkout_service = CheckoutService(add_use_case, checkout_use_case)
+    checkout_service = CheckoutService(
+        add_use_case,
+        checkout_use_case,
+        pricing_breakdown_use_case,
+    )
 
     # ── Gateways (CA-05, CA-13-3 Facade) ─────────────────────────────────────
     presenter = BasketPresenter()
@@ -80,19 +90,37 @@ def main() -> None:
 
     print("\n-- IoC demo: swap to ALDIWeeklySpecialStrategy " + "-" * 5)
     weekly_pricing = PricingService(ALDIWeeklySpecialStrategy())
+    weekly_breakdown_uc = PricingBreakdownUseCase(
+        basket_repo,
+        weekly_pricing,
+        promotion_factory,
+    )
     weekly_checkout_uc = CheckoutUseCase(
         basket_repo, weekly_pricing, promotion_factory, EventBus()
     )
-    weekly_checkout_svc = CheckoutService(add_use_case, weekly_checkout_uc)
+    weekly_checkout_svc = CheckoutService(
+        add_use_case,
+        weekly_checkout_uc,
+        weekly_breakdown_uc,
+    )
     weekly_facade = ShopFastFacade(product_service, weekly_checkout_svc, presenter)
 
     SingletonBasketRepository.reset()
     basket_repo_fresh = LoggingBasketRepository(SingletonBasketRepository())
     add_uc_fresh = AddToBasketUseCase(basket_repo_fresh, product_repo)
+    weekly_breakdown_uc2 = PricingBreakdownUseCase(
+        basket_repo_fresh,
+        weekly_pricing,
+        promotion_factory,
+    )
     weekly_checkout_uc2 = CheckoutUseCase(
         basket_repo_fresh, weekly_pricing, promotion_factory, EventBus()
     )
-    weekly_svc2 = CheckoutService(add_uc_fresh, weekly_checkout_uc2)
+    weekly_svc2 = CheckoutService(
+        add_uc_fresh,
+        weekly_checkout_uc2,
+        weekly_breakdown_uc2,
+    )
     weekly_facade2 = ShopFastFacade(product_service, weekly_svc2, presenter)
 
     weekly_facade2.add_item("basket-2", "P001", 2)

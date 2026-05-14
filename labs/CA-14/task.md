@@ -12,8 +12,6 @@ The **Observer** pattern solves this: `CheckoutUseCase` publishes a `CheckoutCom
 
 Adding a fourth action — for example, triggering a push notification — requires writing one new class and registering it in `main.py`. The use case is untouched.
 
-This lab modifies `CheckoutUseCase` again to accept a `PromotionFactory`. The constructor gains one more parameter (`EventBus`) and `execute` publishes an event after building the response. Open `use_cases/checkout_use_case.py` from that state before starting Step 5.
-
 ---
 
 ## ✅ Your Tasks
@@ -26,7 +24,6 @@ Create `use_cases/events.py`. The event is a simple dataclass. The `EventBus` ho
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Callable
-
 
 @dataclass
 class CheckoutCompletedEvent:
@@ -60,7 +57,6 @@ Create `infrastructure/loyalty_points_observer.py`. This observer awards one loy
 ```python
 from use_cases.events import CheckoutCompletedEvent
 
-
 class LoyaltyPointsObserver:
 
     def __call__(self, event: CheckoutCompletedEvent) -> None:
@@ -79,7 +75,6 @@ Create `infrastructure/stock_management_observer.py`. This observer logs a stock
 ```python
 from use_cases.events import CheckoutCompletedEvent
 
-
 class StockManagementObserver:
 
     def __call__(self, event: CheckoutCompletedEvent) -> None:
@@ -96,7 +91,6 @@ Create `infrastructure/email_receipt_observer.py`. This observer simulates sendi
 
 ```python
 from use_cases.events import CheckoutCompletedEvent
-
 
 class EmailReceiptObserver:
 
@@ -155,7 +149,7 @@ event_bus.subscribe(EmailReceiptObserver())
 checkout_use_case = CheckoutUseCase(basket_repo, pricing_service, promotion_factory, event_bus)
 ```
 
-Run `main.py` and confirm that after the receipt is printed, three observer messages follow.
+Run `main.py` and confirm that the receipt and the three observer messages are printed.
 
 > 💡 **Tip:** To verify the core claim of the Observer pattern, add a comment-out toggle: remove one observer registration and confirm the other two still fire, and that `CheckoutUseCase` required no change.
 

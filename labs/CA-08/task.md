@@ -306,6 +306,7 @@ class IPricingService(Protocol):
         items: list[BasketItem],
         discount_policy: DiscountPolicy,
     ) -> PricingBreakdown: ...
+```
 
 Do not carry over the helper methods from `pricing_module_v1.py`. If a concrete pricing service needs helpers internally, keep them private.
 

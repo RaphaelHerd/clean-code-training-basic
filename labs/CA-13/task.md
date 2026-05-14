@@ -152,6 +152,8 @@ class ReceiptBuilder:
 
 ### ✏️ Step 4 — Update the DTOs, `CheckoutUseCase`, and `PricingBreakdownUseCase`
 
+Promotions enter the application through request DTOs, flow through the use cases, and are passed in by the controller. Update them in that order so every boundary speaks the same language.
+
 **First**, open `use_cases/dto.py`. Replace `discount_code` on `CheckoutRequest` with `promotion_code`. Do the same for `PricingBreakdownRequest`: the pricing breakdown boundary should now speak the same promotion language as checkout. Then add `promo_description` and `discount` to `CheckoutResponse` so the presenter can render the discount line on the receipt. Keep the shape of `PricingBreakdownResponse` unchanged; it still returns the subtotal, discount, tax, and total across the use-case boundary.
 
 ```python
@@ -211,8 +213,11 @@ class CheckoutUseCase:
 
     def execute(self, request: CheckoutRequest) -> CheckoutResponse:
         basket = self._basket_repo.find_by_id(request.basket_id)
-        if basket is None or not basket.items:
-            raise ValueError("Basket is empty or not found")
+
+        if basket is None:
+            raise ValueError(f"Basket '{request.basket_id}' not found")
+        if not basket.items:
+            raise ValueError("Cannot check out an empty basket")
 
         subtotal = self._pricing.calculate_total(basket.items, NoDiscount())
         discount = Decimal("0")
@@ -238,7 +243,7 @@ class CheckoutUseCase:
         )
 ```
 
-**Finally**, open `use_cases/pricing_breakdown_use_case.py`. It should also receive `PromotionFactory` and apply promotions through the factory. The gateway still asks a use case for a `PricingBreakdownResponse`; it must not reach into `PricingService` or construct promotions itself.
+**Next**, open `use_cases/pricing_breakdown_use_case.py`. It should also receive `PromotionFactory` and apply promotions through the factory. The gateway still asks a use case for a `PricingBreakdownResponse`; it must not reach into `PricingService` or construct promotions itself.
 
 ```python
 from decimal import Decimal
@@ -284,7 +289,25 @@ class PricingBreakdownUseCase:
         )
 ```
 
-Update `main.py` to pass the same `PromotionFactory` instance when constructing both use cases:
+Now update the controller boundary. Open `gateways/basket_controller.py` and rename the remaining `discount_code` parameter to `promotion_code` for pricing breakdown. Also let `checkout` accept the optional promotion code and pass it into `CheckoutRequest`.
+
+```python
+def checkout(self, basket_id: str, promotion_code: str = "") -> None:
+    request = CheckoutRequest(basket_id=basket_id, promotion_code=promotion_code)
+    response = self._service.checkout(request)
+    print(self._presenter.format_receipt(response))
+
+
+def get_pricing_breakdown(self, basket_id: str, promotion_code: str = "") -> None:
+    request = PricingBreakdownRequest(
+        basket_id=basket_id,
+        promotion_code=promotion_code,
+    )
+    response = self._service.get_pricing_breakdown(request)
+    print(self._pricing_presenter.format_summary(response))
+```
+
+Only after the DTOs, use cases, and controller agree on `promotion_code`, update `main.py` to pass the same `PromotionFactory` instance when constructing both use cases:
 
 ```python
 from use_cases.promotion_factory import PromotionFactory
@@ -332,8 +355,9 @@ With no promotion code the output is byte-for-byte identical to the presenter fr
 3. 📄 `gateways/receipt_builder.py` — fluent `ReceiptBuilder`
 4. 📄 `use_cases/checkout_use_case.py` — applies promotion from factory; no direct `Promotion` constructor call
 5. 📄 `use_cases/pricing_breakdown_use_case.py` — applies the same promotion rule and returns a `PricingBreakdownResponse`
-6. 📄 `gateways/basket_presenter.py` — `format_receipt` uses `ReceiptBuilder`
-7. ✅ Running `main.py` with promotion code `"PERCENT10"` shows a 10% discount line on the receipt
+6. 📄 `gateways/basket_controller.py` — accepts `promotion_code` and passes it into checkout and pricing breakdown requests
+7. 📄 `gateways/basket_presenter.py` — `format_receipt` uses `ReceiptBuilder`
+8. ✅ Running `main.py` with promotion code `"PERCENT10"` shows a 10% discount line on the receipt
 
 ---
 
