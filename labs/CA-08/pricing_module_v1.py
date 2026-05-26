@@ -11,26 +11,36 @@
 
 from abc import ABC, abstractmethod
 from decimal import Decimal
+from entities.basket import BasketItem
 
 
 # ── SRP Violation ─────────────────────────────────────────────────────────────
-# PricingService has two reasons to change:
-#   1. The pricing calculation rules change.
-#   2. The way results are formatted and printed changes.
-# Both responsibilities must be split into separate classes.
-# Fix: move _print_summary and format_line_item to gateways/pricing_presenter.py
+# This class mixes price calculation with debug output formatting.
+# Fix: keep calculation in PricingService and move formatting to a presenter.
 
 class PricingService:
-    TAX_RATE = Decimal("0.19")
+    """Bad pricing implementation with SOLID violations.
+    It deliberately mixes responsibilities and exposes helper methods
+    that clients do not need.
+    """
+    
+    TAX_RATE: Decimal = Decimal("0.19")
 
-    def calculate_total(self, items, discount_code: str = "") -> Decimal:
-        subtotal = sum(item.product.unit_price * item.quantity for item in items)
+    def calculate_total(
+        self, items: list[BasketItem], discount_code: str = ""
+    ) -> Decimal:
+        """Calculate a total, but also format debug output.
+        SRP violation: calculation and presentation are coupled.
+        """
+        subtotal: Decimal = sum(
+            (item.product.unit_price * item.quantity for item in items), Decimal("0")
+        )
 
         # ── OCP Violation ──────────────────────────────────────────────────────
-        # Adding a new discount type forces you to edit this method.
-        # Fix: replace this chain with a DiscountPolicy ABC (see Step 2 in task.md).
+        # Each new discount code requires editing this chain.
+        # Fix: replace the conditionals with DiscountPolicy objects.
         if discount_code == "PERCENT10":
-            discount = subtotal * Decimal("0.10")
+            discount: Decimal = subtotal * Decimal("0.10")
         elif discount_code == "PERCENT20":
             discount = subtotal * Decimal("0.20")
         elif discount_code == "STAFF":
@@ -38,51 +48,73 @@ class PricingService:
         else:
             discount = Decimal("0")
 
-        after_discount = subtotal - discount
-        tax = after_discount * self.TAX_RATE
-        total = after_discount + tax
+        after_discount: Decimal = subtotal - discount
+        tax: Decimal = self.apply_tax_rate(after_discount)  # ← ISP: forced to use interface method
+        total: Decimal = after_discount + tax
 
-        # SRP violation: printing the summary belongs in a presenter, not here
-        self._print_summary(subtotal, discount, tax, total)
+        # ← SRP violation: calculation should not decide debug output format.
+        self._log_pricing_breakdown(subtotal, discount, tax, total)
+
         return total
 
-    def _print_summary(self, subtotal, discount, tax, total) -> None:
-        # SRP violation: this method belongs in gateways/pricing_presenter.py
-        print(f"  Subtotal:  €{subtotal:.2f}")
-        print(f"  Discount:  -€{discount:.2f}")
-        print(f"  VAT:       €{tax:.2f}")
-        print(f"  Total:     €{total:.2f}")
+    def get_tax_rate(self) -> Decimal:
+        """
+        ISP violation: helper exposed through the public interface.
+        """
+        return self.TAX_RATE
 
-    def format_line_item(self, item) -> str:
-        # SRP violation: formatting belongs in gateways/pricing_presenter.py
-        price = item.product.unit_price * item.quantity
-        return f"{item.product.name} x{item.quantity}  €{price:.2f}"
+    def apply_discount_percent(
+        self, subtotal: Decimal, percent: Decimal
+    ) -> Decimal:
+        """
+        ISP violation: helper exposed through the public interface.
+        """
+        return subtotal * percent
+
+    def apply_tax_rate(self, amount: Decimal) -> Decimal:
+        """
+        ISP violation: helper exposed through the public interface.
+        """
+        return amount * self.get_tax_rate()
+
+    def _log_pricing_breakdown(
+        self, subtotal: Decimal, discount: Decimal, tax: Decimal, total: Decimal
+    ) -> None:
+        """
+        SRP violation: formatting belongs outside the calculation service.
+        """
+        print(f"    [PRICING DEBUG] Subtotal: €{subtotal:.2f} | Discount: -€{discount:.2f} | Tax: €{tax:.2f} → Total: €{total:.2f}")
 
 
 # ── ISP Violation ─────────────────────────────────────────────────────────────
-# Every class that implements IBasketOperations must define all seven methods,
-# even if it only needs two of them. generate_receipt and persist_basket
-# don't belong at this layer at all.
-# Fix: split into IBasketMutations and IBasketPricing (see Step 3 in task.md).
+# This interface forces clients and test doubles to know about internal helpers.
+# Fix: expose only the operations the use case actually needs.
 
-class IBasketOperations(ABC):
-    @abstractmethod
-    def add_item(self, basket, product, quantity): ...
-
-    @abstractmethod
-    def remove_item(self, basket, product_id): ...
+class IPricingService(ABC):
+    """Bloated interface with calculation and helper methods.
+    ISP violation: clients should not depend on methods they never call.
+    """
 
     @abstractmethod
-    def clear(self, basket): ...
+    def calculate_total(
+        self, items: list[BasketItem], discount_code: str = ""
+    ) -> Decimal:
+        """Main operation used by CheckoutUseCase."""
+        ...
 
     @abstractmethod
-    def calculate_total(self, basket): ...
+    def get_tax_rate(self) -> Decimal:
+        """Internal helper forced onto every implementation."""
+        ...
 
     @abstractmethod
-    def apply_discount(self, basket, code): ...
+    def apply_discount_percent(
+        self, subtotal: Decimal, percent: Decimal
+    ) -> Decimal:
+        """Internal helper forced onto every implementation."""
+        ...
 
     @abstractmethod
-    def generate_receipt(self, basket): ...  # belongs in gateways/
-
-    @abstractmethod
-    def persist_basket(self, basket): ...    # belongs in infrastructure/
+    def apply_tax_rate(self, amount: Decimal) -> Decimal:
+        """Internal helper forced onto every implementation."""
+        ...

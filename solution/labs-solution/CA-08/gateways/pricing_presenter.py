@@ -1,19 +1,12 @@
-from decimal import Decimal
+from use_cases.pricing_models import PricingBreakdown
 
 
 class PricingPresenter:
-
-    def format_summary(
-        self,
-        subtotal: Decimal,
-        discount: Decimal,
-        tax: Decimal,
-        total: Decimal,
-    ) -> str:
+    def format_summary(self, breakdown: PricingBreakdown) -> str:
         lines = [
-            f"  Subtotal:  €{subtotal:.2f}",
-            f"  Discount:  -€{discount:.2f}",
-            f"  VAT:       €{tax:.2f}",
-            f"  Total:     €{total:.2f}",
+            f"  Subtotal:  €{breakdown.subtotal:.2f}",
+            f"  Discount:  -€{breakdown.discount:.2f}",
+            f"  VAT:       €{breakdown.tax:.2f}",
+            f"  Total:     €{breakdown.total:.2f}",
         ]
         return "\n".join(lines)

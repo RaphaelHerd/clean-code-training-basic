@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from entities.basket import Basket
 from use_cases.repositories import BasketRepository
 

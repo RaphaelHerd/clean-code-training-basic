@@ -22,10 +22,10 @@ Create `use_cases/service_interfaces.py`. Define two Protocols: one for product 
 
 ```python
 from typing import Protocol
-from decimal import Decimal
 from use_cases.dto import (
     AddToBasketRequest, AddToBasketResponse,
     CheckoutRequest, CheckoutResponse,
+    PricingBreakdownRequest, PricingBreakdownResponse,
 )
 from entities.product import Product
 
@@ -38,6 +38,10 @@ class IProductService(Protocol):
 class ICheckoutService(Protocol):
     def add_to_basket(self, request: AddToBasketRequest) -> AddToBasketResponse: ...
     def checkout(self, request: CheckoutRequest) -> CheckoutResponse: ...
+    def get_pricing_breakdown(
+        self,
+        request: PricingBreakdownRequest,
+    ) -> PricingBreakdownResponse: ...
 ```
 
 > 💡 **Tip:** Protocols are contracts about *shape*, not *inheritance*. `ProductService` does not need to declare `class ProductService(IProductService)` — it just needs to have the right methods with the right signatures. This makes them ideal for defining service boundaries between teams.
@@ -69,7 +73,7 @@ class ProductService:
 
 ### 💳 Step 3 — Create `CheckoutService`
 
-Create `services/checkout_service.py`. This service wraps the two use cases by using its DTOs and exposes them behind the `ICheckoutService` contract.
+Create `services/checkout_service.py`. This service wraps the checkout-related use cases by using their DTOs and exposes them behind the `ICheckoutService` contract.
 
 ```python
 from use_cases.add_to_basket_use_case import AddToBasketUseCase
@@ -77,7 +81,9 @@ from use_cases.checkout_use_case import CheckoutUseCase
 from use_cases.dto import (
     AddToBasketRequest, AddToBasketResponse,
     CheckoutRequest, CheckoutResponse,
+    PricingBreakdownRequest, PricingBreakdownResponse,
 )
+from use_cases.pricing_breakdown_use_case import PricingBreakdownUseCase
 
 
 class CheckoutService:
@@ -86,15 +92,23 @@ class CheckoutService:
         self,
         add_use_case: AddToBasketUseCase,
         checkout_use_case: CheckoutUseCase,
+        pricing_breakdown_use_case: PricingBreakdownUseCase,
     ) -> None:
         self._add = add_use_case
         self._checkout = checkout_use_case
+        self._pricing_breakdown = pricing_breakdown_use_case
 
     def add_to_basket(self, request: AddToBasketRequest) -> AddToBasketResponse:
         return self._add.execute(request)
 
     def checkout(self, request: CheckoutRequest) -> CheckoutResponse:
         return self._checkout.execute(request)
+
+    def get_pricing_breakdown(
+        self,
+        request: PricingBreakdownRequest,
+    ) -> PricingBreakdownResponse:
+        return self._pricing_breakdown.execute(request)
 ```
 
 ---
@@ -105,8 +119,9 @@ Open `gateways/basket_controller.py`. Replace the direct use case imports with `
 
 ```python
 from use_cases.service_interfaces import ICheckoutService
-from use_cases.dto import AddToBasketRequest, CheckoutRequest
+from use_cases.dto import AddToBasketRequest, CheckoutRequest, PricingBreakdownRequest
 from gateways.basket_presenter import BasketPresenter
+from gateways.pricing_presenter import PricingPresenter
 
 
 class BasketController:
@@ -115,9 +130,11 @@ class BasketController:
         self,
         checkout_service: ICheckoutService,
         presenter: BasketPresenter,
+        pricing_presenter: PricingPresenter,
     ) -> None:
         self._service = checkout_service
         self._presenter = presenter
+        self._pricing_presenter = pricing_presenter
 
     def add_item(self, basket_id: str, product_id: str, quantity: int) -> None:
         request = AddToBasketRequest(basket_id=basket_id, product_id=product_id, quantity=quantity)
@@ -128,6 +145,14 @@ class BasketController:
         request = CheckoutRequest(basket_id=basket_id)
         response = self._service.checkout(request)
         print(self._presenter.format_receipt(response))
+
+    def get_pricing_breakdown(self, basket_id: str, discount_code: str = "") -> None:
+        request = PricingBreakdownRequest(
+            basket_id=basket_id,
+            discount_code=discount_code,
+        )
+        response = self._service.get_pricing_breakdown(request)
+        print(self._pricing_presenter.format_summary(response))
 ```
 
 ---
@@ -139,11 +164,19 @@ Instantiate both services and wire them into the controller. The use cases are n
 ```python
 from services.product_service import ProductService
 from services.checkout_service import CheckoutService
+from use_cases.pricing_breakdown_use_case import PricingBreakdownUseCase
+from gateways.pricing_presenter import PricingPresenter
 
+pricing_breakdown_use_case = PricingBreakdownUseCase(basket_repo, pricing_service)
 product_service = ProductService(product_repo)
-checkout_service = CheckoutService(add_use_case, checkout_use_case)
+checkout_service = CheckoutService(
+    add_use_case,
+    checkout_use_case,
+    pricing_breakdown_use_case,
+)
 
-controller = BasketController(checkout_service, presenter)
+pricing_presenter = PricingPresenter()
+controller = BasketController(checkout_service, presenter, pricing_presenter)
 ```
 
 Run `main.py` and confirm the output is unchanged.

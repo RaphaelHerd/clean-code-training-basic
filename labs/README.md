@@ -1,6 +1,6 @@
 # 🛒 ShopFast — The ALDI Online Checkout Backend
 
-> *The reference application you will build, extend, and harden across all 17 labs of this workshop.*
+> *The reference application you will build, extend, and harden across all 18 labs of this workshop.*
 
 ---
 

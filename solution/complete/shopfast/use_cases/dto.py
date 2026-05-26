@@ -39,3 +39,22 @@ class CheckoutResponse:
     receipt_lines: list[str] = field(default_factory=list)
     promo_description: str = ""
     discount: Decimal = Decimal("0")
+
+
+@dataclass
+class PricingBreakdownRequest:
+    """Input DTO for PricingBreakdownUseCase."""
+
+    basket_id: str
+    promotion_code: str = ""
+
+
+@dataclass
+class PricingBreakdownResponse:
+    """Output DTO for PricingBreakdownUseCase."""
+
+    basket_id: str
+    subtotal: Decimal
+    discount: Decimal
+    tax: Decimal
+    total: Decimal

@@ -26,3 +26,12 @@ class StaffDiscount(DiscountPolicy):
 
     def calculate_discount(self, subtotal: Decimal) -> Decimal:
         return subtotal * self.RATE
+
+
+def discount_policy_from_code(code: str) -> DiscountPolicy:
+    policies: dict[str, DiscountPolicy] = {
+        "PERCENT10": PercentageDiscount(Decimal("0.10")),
+        "PERCENT20": PercentageDiscount(Decimal("0.20")),
+        "STAFF": StaffDiscount(),
+    }
+    return policies.get(code, NoDiscount())

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from entities.product import Product
 from use_cases.repositories import ProductRepository
 

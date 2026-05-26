@@ -1,4 +1,4 @@
-# 🧪 Lab CA-13-3 — Structural Patterns: Logging Proxy for the Repository
+# 🧪 Lab CA-13-4 — Structural Patterns: Logging Proxy for the Repository
 
 > 👤 **Individual Exercise** &nbsp;|&nbsp; 🗂️ Topic: Design Patterns · Proxy &nbsp;|&nbsp; 📐 Artifacts: `infrastructure/logging_basket_repository.py` · updated `main.py`
 

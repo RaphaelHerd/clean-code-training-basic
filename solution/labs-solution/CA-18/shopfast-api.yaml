@@ -1,0 +1,241 @@
+openapi: "3.0.3"
+
+info:
+  title: ShopFast API
+  description: ALDI ShopFast online grocery checkout backend.
+  version: "1.0.0"
+
+servers:
+  - url: http://localhost:8000
+    description: Local development server
+
+paths:
+
+  /products:
+    get:
+      summary: List all products
+      responses:
+        "200":
+          description: All available products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  /products/{product_id}:
+    get:
+      summary: Get a single product
+      parameters:
+        - name: product_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Product found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "404":
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /baskets:
+    post:
+      summary: Create a new basket
+      responses:
+        "201":
+          description: Basket created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  basket_id:
+                    type: string
+                    example: "basket-42"
+
+  /baskets/{basket_id}/items:
+    put:
+      summary: Add an item to a basket
+      parameters:
+        - name: basket_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddToBasketRequest"
+      responses:
+        "200":
+          description: Item added successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AddToBasketResponse"
+        "400":
+          description: Invalid quantity or missing product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Basket or product not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /baskets/{basket_id}/items/{product_id}:
+    delete:
+      summary: Remove an item from a basket
+      parameters:
+        - name: basket_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: product_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Item removed successfully
+        "404":
+          description: Basket or item not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /baskets/{basket_id}/checkout:
+    post:
+      summary: Check out a basket
+      parameters:
+        - name: basket_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CheckoutRequest"
+      responses:
+        "200":
+          description: Checkout successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutResponse"
+        "400":
+          description: Basket is empty or invalid promotion code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Basket not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+components:
+  schemas:
+
+    Product:
+      type: object
+      required: [id, name, unit_price, category]
+      properties:
+        id:
+          type: string
+          example: "P001"
+        name:
+          type: string
+          example: "ALDI Whole Milk 1L"
+        unit_price:
+          type: string
+          format: decimal
+          example: "0.89"
+        category:
+          type: string
+          example: "Dairy"
+
+    AddToBasketRequest:
+      type: object
+      required: [product_id, quantity]
+      properties:
+        product_id:
+          type: string
+          example: "P001"
+        quantity:
+          type: integer
+          minimum: 1
+          example: 2
+
+    AddToBasketResponse:
+      type: object
+      properties:
+        basket_id:
+          type: string
+        item_count:
+          type: integer
+        total_price:
+          type: string
+          format: decimal
+        receipt_lines:
+          type: array
+          items:
+            type: string
+
+    CheckoutRequest:
+      type: object
+      properties:
+        promotion_code:
+          type: string
+          example: "PERCENT10"
+
+    CheckoutResponse:
+      type: object
+      properties:
+        basket_id:
+          type: string
+        item_count:
+          type: integer
+        total_price:
+          type: string
+          format: decimal
+        receipt_lines:
+          type: array
+          items:
+            type: string
+        promo_description:
+          type: string
+        discount:
+          type: string
+          format: decimal
+
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: integer
+        message:
+          type: string

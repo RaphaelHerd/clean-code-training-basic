@@ -6,6 +6,8 @@ from use_cases.dto import (
     AddToBasketResponse,
     CheckoutRequest,
     CheckoutResponse,
+    PricingBreakdownRequest,
+    PricingBreakdownResponse,
 )
 
 
@@ -23,3 +25,8 @@ class ICheckoutService(Protocol):
     def add_to_basket(self, request: AddToBasketRequest) -> AddToBasketResponse: ...
 
     def checkout(self, request: CheckoutRequest) -> CheckoutResponse: ...
+
+    def get_pricing_breakdown(
+        self,
+        request: PricingBreakdownRequest,
+    ) -> PricingBreakdownResponse: ...
